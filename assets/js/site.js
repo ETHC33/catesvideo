@@ -8,7 +8,7 @@
   // Each one loads as the visitor gets close, plays while it is on screen, and pauses when it leaves.
   const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const videos = [...document.querySelectorAll('video[data-src]')];
-  const held = new Set(calm ? videos : []); // paused by the visitor, so scrolling won't restart them
+  const held = new Set(calm ? videos.filter(video => !video.closest('.hero')) : []); // paused by the visitor, so scrolling won't restart them
 
   const phone = matchMedia('(max-width: 860px)').matches;
   const seen = new Set(); // on screen right now
@@ -100,6 +100,17 @@
     setTimeout(done, 4000);
   });
 
+  // The banner plays by itself. If a browser holds it back, try again when the video is ready,
+  // when the visitor comes back to the page, and on the first tap or key press.
+  if (banner) {
+    const again = () => { if (banner.paused && !held.has(banner) && (seen.has(banner) || scrollY < 200)) banner.play().catch(() => {}); };
+    ['loadeddata', 'canplay', 'canplaythrough'].forEach(name => banner.addEventListener(name, again, { once: true }));
+    addEventListener('pageshow', again);
+    document.addEventListener('visibilitychange', () => { if (!document.hidden) again(); });
+    ['touchend', 'click', 'keydown'].forEach(name => addEventListener(name, event => { if (!event.target.closest?.('.pause')) again(); }, { once: true, passive: true }));
+    again();
+  }
+
   videos.forEach(video => {
     const slot = video.closest('.slot');
     const sound = slot.querySelector('.sound');
@@ -116,6 +127,7 @@
     });
     video.addEventListener('play', () => label(pause, 'Pause video'));
     video.addEventListener('pause', () => label(pause, 'Play video'));
+    if (video.paused) label(pause, 'Play video');
     pause?.addEventListener('click', () => toggle(video));
     sound?.addEventListener('click', () => {
       const turnOn = video.muted;
