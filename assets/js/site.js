@@ -45,6 +45,7 @@
   const nearby = new IntersectionObserver(entries => entries.forEach(({ target, isIntersecting }) => {
     if (!isIntersecting) return;
     nearby.unobserve(target);
+    if (target.src) { onScreen.observe(target); return; } // the home banner already started itself
     // Small screens get the lighter "-phone" copy. If one is missing, the full version plays instead.
     const light = target.dataset.src.replace('films/', '').replace('/play.m3u8', '-phone.mp4').replace('.mp4', '-phone.mp4').replace('-phone-phone', '-phone');
     target.preload = phone ? 'metadata' : 'auto';
@@ -91,11 +92,20 @@
     youtube(slot, id);
   });
 
+  // On the home page the banner goes first. The videos below wait until it is playing, or 4 seconds at most.
+  const banner = document.querySelector('.hero video');
+  const bannerUp = new Promise(done => {
+    if (!banner || calm || (!banner.paused && banner.readyState > 2)) return done();
+    banner.addEventListener('playing', done, { once: true });
+    setTimeout(done, 4000);
+  });
+
   videos.forEach(video => {
     const slot = video.closest('.slot');
     const sound = slot.querySelector('.sound');
     const pause = slot.querySelector('.pause');
     video.muted = true;
+    if (video.readyState > 1) slot.classList.add('ready');
     video.addEventListener('loadeddata', () => slot.classList.add('ready'));
     video.addEventListener('loadedmetadata', () => {
       const show = video.closest('.show');
@@ -118,7 +128,8 @@
       }
     });
     if (sound) video.addEventListener('click', () => { if (!video.controls) toggle(video); });
-    nearby.observe(video);
+    if (video === banner || !banner) nearby.observe(video);
+    else bannerUp.then(() => nearby.observe(video));
   });
 
   // The boat crosses the water as its section moves up the screen.
