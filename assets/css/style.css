@@ -72,7 +72,7 @@ main > #work + .choice { margin-top: 64px; }
 /* Video slots: the tag disappears by itself once the video is in place */
 .slot { position: relative; display: block; overflow: hidden; background: var(--panel); }
 .slot video { opacity: 0; }
-.slot.ready video { opacity: 1; }
+.slot.ready video, .hero .slot video { opacity: 1; } /* the banner is never hidden: Safari can refuse to start a hidden video */
 .tag { position: absolute; top: 12px; left: 12px; right: 12px; width: fit-content; padding: 4px 9px; border-radius: 0; background: #1b1c21; color: var(--accent); font-size: 0.82rem; line-height: 1.35; overflow-wrap: anywhere; }
 .tag { display: none; } /* builder labels, hidden on the live site */
 
