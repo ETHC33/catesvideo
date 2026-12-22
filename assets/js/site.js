@@ -10,16 +10,32 @@
   const videos = [...document.querySelectorAll('video[data-src]')];
   const held = new Set(calm ? videos : []); // paused by the visitor, so scrolling won't restart them
 
+  const phone = matchMedia('(max-width: 860px)').matches;
+  const seen = new Set(); // on screen right now
+
+  // iPhones in Low Power Mode refuse to autoplay. Then the film shows a normal play button instead.
+  const start = video => video.play().catch(error => {
+    if (error.name !== 'NotAllowedError' || !video.closest('.show')) return;
+    video.closest('.slot').classList.add('ready');
+    video.controls = true;
+  });
+
   const nearby = new IntersectionObserver(entries => entries.forEach(({ target, isIntersecting }) => {
     if (!isIntersecting) return;
     nearby.unobserve(target);
-    target.preload = 'auto';
-    target.src = target.dataset.src;
+    // Small screens get the lighter "-phone" copy. If one is missing, the full version plays instead.
+    const light = target.dataset.src.replace('.mp4', '-phone.mp4');
+    target.preload = phone ? 'metadata' : 'auto';
+    if (phone && target.dataset.phone !== undefined) {
+      target.addEventListener('error', () => { target.src = target.dataset.src; if (seen.has(target)) start(target); }, { once: true });
+      target.src = light;
+    } else target.src = target.dataset.src;
     onScreen.observe(target);
   }), { rootMargin: '600px' });
 
   const onScreen = new IntersectionObserver(entries => entries.forEach(({ target, isIntersecting }) => {
-    if (isIntersecting && !held.has(target)) target.play().catch(() => {});
+    if (isIntersecting) seen.add(target); else seen.delete(target);
+    if (isIntersecting && !held.has(target)) start(target);
     else target.pause();
   }), { threshold: 0.4 });
 
@@ -79,7 +95,7 @@
         label(sound, 'Turn sound off');
       }
     });
-    if (sound) video.addEventListener('click', () => toggle(video));
+    if (sound) video.addEventListener('click', () => { if (!video.controls) toggle(video); });
     nearby.observe(video);
   });
 
