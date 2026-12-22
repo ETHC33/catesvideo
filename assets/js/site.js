@@ -20,16 +20,38 @@
     video.controls = true;
   });
 
+  // Films are cut into short chunks (play.m3u8) so they stream a few seconds at a time.
+  // iPhones, iPads and Safari play that on their own. Other browsers use the small player in hls.min.js.
+  const safari = /^((?!chrome|chromium|android|crios|fxios|edg).)*safari/i.test(navigator.userAgent) || /iP(hone|ad|od)/.test(navigator.userAgent);
+  let player;
+  const load = video => {
+    const src = video.dataset.src;
+    if (!src.endsWith('.m3u8') || safari) { video.src = src; return; }
+    player ??= new Promise((done, fail) => {
+      const script = document.createElement('script');
+      script.src = 'assets/js/hls.min.js';
+      script.onload = done; script.onerror = fail;
+      document.head.append(script);
+    });
+    player.then(() => {
+      if (!window.Hls?.isSupported()) { video.src = src; return; }
+      const hls = new Hls({ maxBufferLength: 20 });
+      hls.loadSource(src);
+      hls.attachMedia(video);
+      hls.on(Hls.Events.MANIFEST_PARSED, () => { if (seen.has(video) && !held.has(video)) start(video); });
+    }, () => { video.src = src; });
+  };
+
   const nearby = new IntersectionObserver(entries => entries.forEach(({ target, isIntersecting }) => {
     if (!isIntersecting) return;
     nearby.unobserve(target);
     // Small screens get the lighter "-phone" copy. If one is missing, the full version plays instead.
-    const light = target.dataset.src.replace('.mp4', '-phone.mp4');
+    const light = target.dataset.src.replace('films/', '').replace('/play.m3u8', '-phone.mp4').replace('.mp4', '-phone.mp4').replace('-phone-phone', '-phone');
     target.preload = phone ? 'metadata' : 'auto';
     if (phone && target.dataset.phone !== undefined) {
-      target.addEventListener('error', () => { target.src = target.dataset.src; if (seen.has(target)) start(target); }, { once: true });
+      target.addEventListener('error', () => { load(target); if (seen.has(target)) start(target); }, { once: true });
       target.src = light;
-    } else target.src = target.dataset.src;
+    } else load(target);
     onScreen.observe(target);
   }), { rootMargin: '600px' });
 
