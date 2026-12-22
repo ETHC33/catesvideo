@@ -7,7 +7,7 @@
   <meta name="description" content="Brand films, social content and home tours, planned, shot and edited by Ethan Cates in Naples, Florida.">
   <link rel="icon" href="assets/images/sail.png">
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito+Sans:wght@400;600;800&display=swap" media="print" onload="this.media='all'">
-  <link rel="stylesheet" href="assets/css/style.css?v=3">
+  <link rel="stylesheet" href="assets/css/style.css?v=4">
 </head>
 <body class="home" data-topic="Not sure yet">
   <header>
@@ -22,15 +22,15 @@
     <section class="hero">
       <div class="screen slot" data-youtube="">
       <img src="assets/images/banner.jpg" alt="" fetchpriority="high">
-      <video data-src="assets/video/banner.mp4" data-phone muted loop playsinline aria-hidden="true"></video>
+      <video data-src="assets/video/banner.mp4" data-phone autoplay muted loop playsinline aria-hidden="true"></video>
       <script>
         // Start the banner right away, before the rest of the page loads. Phones get the lighter copy.
         {
           const banner = document.querySelector('.hero video');
-          banner.muted = true;
+          banner.muted = banner.defaultMuted = true;
           banner.preload = 'auto';
           banner.src = matchMedia('(max-width: 860px)').matches ? 'assets/video/banner-phone.mp4' : banner.dataset.src;
-          if (!matchMedia('(prefers-reduced-motion: reduce)').matches) banner.play().catch(() => {});
+          banner.play().catch(() => {});
         }
       </script>
       <span class="tag">Video slot: banner.mp4</span>
@@ -99,6 +99,6 @@
       <p><a href="mailto:ethan@catesvideo.com">ethan@catesvideo.com</a></p>
     </div>
   </footer>
-  <script src="assets/js/site.js?v=2"></script>
+  <script src="assets/js/site.js?v=3"></script>
 </body>
 </html>
