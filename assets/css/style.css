@@ -71,7 +71,7 @@ main > #work + .choice { margin-top: 64px; }
 .slot video { opacity: 0; }
 .slot.ready video { opacity: 1; }
 .tag { position: absolute; top: 12px; left: 12px; right: 12px; width: fit-content; padding: 4px 9px; border-radius: 0; background: #1b1c21; color: var(--accent); font-size: 0.82rem; line-height: 1.35; overflow-wrap: anywhere; }
-.slot.ready .tag { display: none; }
+.tag { display: none; } /* builder labels, hidden on the live site */
 
 /* Gloss: a diagonal streak of light that sweeps across buttons on hover */
 .button::before { content: ""; position: absolute; z-index: 3; top: 0; left: -60%; width: 40%; height: 100%; background: linear-gradient(100deg, rgba(255, 255, 255, 0), rgba(255, 255, 255, 0.16) 50%, rgba(255, 255, 255, 0)); transform: skewX(-20deg); transition: left 0.7s ease; pointer-events: none; }
