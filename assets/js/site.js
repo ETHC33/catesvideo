@@ -118,13 +118,14 @@
     video.muted = true;
     if (video.readyState > 1) slot.classList.add('ready');
     video.addEventListener('loadeddata', () => slot.classList.add('ready'));
-    video.addEventListener('loadedmetadata', () => {
+    // Safari reports 0 x 0 at first for streamed films, so keep the page's own layout until the real size is known.
+    ['loadedmetadata', 'loadeddata', 'resize', 'playing'].forEach(name => video.addEventListener(name, () => {
       const show = video.closest('.show');
-      if (!show) return;
+      if (!show || !video.videoWidth || !video.videoHeight) return;
       const tall = video.videoHeight > video.videoWidth;
       show.classList.toggle('tall', tall);
       show.classList.toggle('wide', !tall);
-    });
+    }));
     video.addEventListener('play', () => label(pause, 'Pause video'));
     video.addEventListener('pause', () => label(pause, 'Play video'));
     if (video.paused) label(pause, 'Play video');
